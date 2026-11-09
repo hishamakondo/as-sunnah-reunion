@@ -1,0 +1,19 @@
+{
+  "totalSettled": 300,
+  "transactions": [
+    {
+      "id": 1,
+      "trx_id": "NAG58881LLL1",
+      "reg_no": "ASD-2026-1008",
+      "amount": 300,
+      "currency": "BDT",
+      "gateway_method": "NAGAD",
+      "sender_phone": "+8801799887766",
+      "status": "SETTLED",
+      "signature": "f36453399ff0ed39a9515a47f5a16d432f3ea4f618b035099c61727a62f736e9",
+      "client_ip": "::1",
+      "settled_at": "2026-11-09T09:00:58.883Z",
+      "is_reconciled": true
+    }
+  ]
+}

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আস-সুন্নাহ দাওয়াহ পুনর্মিলনী ২০২৬ | অনলাইন নিবন্ধন ও পেমেন্ট</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sunnah: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#fcfbf9] text-slate-800 antialiased font-['Hind_Siliguri'] min-h-screen flex flex-col selection:bg-sunnah-800 selection:text-white">
+
+  <!-- TOP ELEGANT NAVBAR -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+      
+      <!-- Brand -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-sunnah-900 text-amber-400 flex items-center justify-center font-bold shadow-sm">
+          <i data-lucide="book-open-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 tracking-tight">আস-সুন্নাহ দাওয়াহ পুনর্মিলনী</h1>
+          <p class="text-xs text-slate-500 font-medium">৮টি প্রশিক্ষণ ধারা ও ২১টি ব্যাচের সম্মিলন</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <!-- Live Google Sheets Direct Link -->
+        <a href="https://docs.google.com/spreadsheets/d/1uyKUcfMZ5U_DFmYVziIaQYK2c-4Ez_xJejV0dNnb0sg/edit" target="_blank" class="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">
+          <i data-lucide="table" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>লাইভ গুগল শিট দেখুন</span>
+        </a>
+
+        <button onclick="openLookupModal()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>প্রবেশপত্র খুঁজুন</span>
+        </button>
+
+        <button onclick="openAdminModal()" class="flex items-center gap-1.5 bg-sunnah-800 hover:bg-sunnah-900 text-amber-300 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>অ্যাডমিন</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- SPACIOUS HERO BANNER -->
+  <section class="py-10 px-6 max-w-6xl mx-auto w-full">
+    <div class="bg-gradient-to-r from-sunnah-950 via-sunnah-900 to-emerald-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+      
+      <div class="relative z-10 max-w-3xl space-y-4">
+        
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/20 text-amber-300 text-xs font-semibold">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>আস-সুন্নাহ দাওয়াহ অ্যান্ড রিসার্চ ইনস্টিটিউট</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+          সম্পর্কের বন্ধন, অভিজ্ঞতা বিনিময় ও <span class="text-amber-400">সম্মিলিত পথচলা</span>
+        </h2>
+
+        <p class="text-emerald-100 text-sm sm:text-base leading-relaxed max-w-2xl font-normal">
+          সম্মানিত ইমাম, খতীব, মুয়াযযিন, শিক্ষক, গবেষক ও দাঈ ভাইদের সম্মিলিত মহাসম্মেলন। প্রধান অতিথি হিসেবে দিকনির্দেশনা ও সরাসরি প্রশ্নোত্তর প্রদান করবেন <strong>শায়খ আহমাদুল্লাহ</strong>।
+        </p>
+
+        <!-- Compact Info Chips -->
+        <div class="flex flex-wrap items-center gap-3 pt-2 text-xs">
+          <span class="bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4 text-amber-400"></i>
+            <span>শায়খ আহমাদুল্লাহ</span>
+          </span>
+          <span class="bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="tag" class="w-4 h-4 text-amber-400"></i>
+            <span>নিবন্ধন ফি: <strong>৳ ৩০০</strong></span>
+          </span>
+          <span class="bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/15 flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
+            <span>মোট নিশ্চিত: <strong id="heroConfirmed" class="text-amber-300">...</strong></span>
+          </span>
+          <a href="https://www.canva.com/d/xbz7HVgIHqIVpke" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+            <span>ক্যানভা ব্যানার</span>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAIN REGISTRATION & PAYMENT GRID (SPACIOUS 2-COLUMN) -->
+  <main class="max-w-6xl w-full mx-auto px-6 pb-12 flex-1">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- LEFT: REGISTRATION FORM (COL 7) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 space-y-6">
+        
+        <div class="border-b border-slate-100 pb-4">
+          <h3 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sunnah-100 text-sunnah-800 flex items-center justify-center font-bold text-sm">১</span>
+            <span>প্রশিক্ষণার্থীর তথ্য ও নিবন্ধন</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">অনুগ্রহ করে নিচের তথ্যগুলো সঠিকভাবে পূরণ করুন।</p>
+        </div>
+
+        <form id="regForm" class="space-y-5">
+          
+          <!-- Full Name -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">পূর্ণ নাম (বাংলায়) <span class="text-rose-500">*</span></label>
+            <input type="text" id="formFullName" required placeholder="উদা: মাওলানা আবদুর রহমান" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm focus:ring-2 focus:ring-sunnah-800 focus:border-sunnah-800 transition">
+          </div>
+
+          <!-- SMART INTERNATIONAL PHONE INPUT -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+              <span>মোবাইল নম্বর <span class="text-rose-500">*</span></span>
+              <span id="phoneStatusBadge" class="text-[11px] font-semibold text-slate-400">দেশ নির্বাচন করে নম্বর দিন</span>
+            </label>
+            
+            <div class="flex gap-2">
+              <!-- Country Picker with Auto-Prefix -->
+              <select id="formCountryCode" onchange="handleCountryChange()" class="w-36 px-3 py-3 rounded-2xl border border-slate-200 text-xs font-bold bg-slate-50 focus:ring-2 focus:ring-sunnah-800">
+                <option value="+880" selected>🇧🇩 +880 (বিডি)</option>
+                <option value="+966">🇸🇦 +966 (কেএসএ)</option>
+                <option value="+971">🇦🇪 +971 (ইউএই)</option>
+                <option value="+60">🇲🇾 +60 (মালয়)</option>
+                <option value="+44">🇬🇧 +44 (ইউকে)</option>
+                <option value="+1">🇺🇸 +1 (ইউএস)</option>
+                <option value="+880">🌐 অন্যান্য</option>
+              </select>
+
+              <!-- Phone Number Input with Auto-Formatting & Anti-Bogus Validator -->
+              <div class="relative flex-1">
+                <input type="tel" id="formPhone" required placeholder="01XXXXXXXXX" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm font-semibold tracking-wide focus:ring-2 focus:ring-sunnah-800 transition">
+                <div id="phoneCheckIcon" class="absolute right-3.5 top-3.5 text-slate-300">
+                  <i data-lucide="phone" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+
+            <p id="phoneHelperText" class="text-[11px] text-slate-400 mt-1.5">
+              বাংলাদেশি নম্বরের ক্ষেত্রে ১১ ডিজিট (যেমন: 01712-345678) দিন।
+            </p>
+          </div>
+
+          <!-- Training Track & Batch -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">প্রশিক্ষণের ধারা <span class="text-rose-500">*</span></label>
+              <select id="formTrainingTrack" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-sunnah-800 bg-white">
+                <option value="" disabled selected>ধারা নির্বাচন করুন</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">ব্যাচ নম্বর <span class="text-rose-500">*</span></label>
+              <select id="formBatchNumber" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-sunnah-800 bg-white">
+                <option value="" disabled selected>ব্যাচ নির্বাচন করুন</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- District & Occupation -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">বর্তমান জেলা <span class="text-rose-500">*</span></label>
+              <input type="text" id="formDistrict" required placeholder="উদা: ঢাকা / কুমিল্লা / সিলেট" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm focus:ring-2 focus:ring-sunnah-800">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">বর্তমান দ্বীনি খেদমত / পেশা</label>
+              <input type="text" id="formOccupation" placeholder="উদা: ইমাম ও খতীব" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm focus:ring-2 focus:ring-sunnah-800">
+            </div>
+          </div>
+
+          <!-- Question for Shaykh Ahmadullah -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+              <span>শায়খ আহমাদুল্লাহর কাছে আপনার প্রশ্ন (ঐচ্ছিক)</span>
+              <span class="text-[11px] text-amber-600 font-normal">বাছাইকৃত প্রশ্নের সরাসরি উত্তর</span>
+            </label>
+            <textarea id="formAhmadullahQuestion" rows="2" placeholder="মাঠপর্যায়ে দাওয়াহ কাজের সংকট বা পরামর্শ সংক্ষেপে লিখুন..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:ring-2 focus:ring-sunnah-800"></textarea>
+          </div>
+
+          <!-- Submit Step 1 Button -->
+          <div class="pt-2">
+            <button type="submit" id="btnInitiatePayment" class="w-full bg-sunnah-800 hover:bg-sunnah-900 text-amber-300 font-bold py-4 px-6 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5 text-sm">
+              <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i>
+              <span>পেমেন্ট গেটওয়ে সক্রিয় করুন (৳ ৩০০)</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <p class="text-[11px] text-center text-slate-400 mt-2.5">
+              * কোনো অবস্থাতেই পেমেন্ট ছাড়া আবেদন গ্রহণযোগ্য নয়। পরবর্তী ধাপে সরাসরি পেমেন্ট করতে হবে।
+            </p>
+          </div>
+
+        </form>
+
+      </div>
+
+      <!-- RIGHT: BUILT-IN FREE PAYMENT GATEWAY (COL 5) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <div id="gatewayCard" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden transition-all duration-300">
+          
+          <!-- Mock Incoming SMS Notification Banner -->
+          <div id="mockSmsAlert" class="hidden sms-banner bg-slate-900 text-white p-4 text-xs shadow-2xl border-b-2 border-amber-400">
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full bg-pink-600 text-white flex items-center justify-center text-xs font-black shrink-0 mt-0.5">
+                SMS
+              </div>
+              <div class="flex-1 space-y-1">
+                <div class="flex justify-between items-center text-[10px] text-slate-400">
+                  <span class="font-bold text-slate-300">ইনকামিং ওটিপি বার্তা</span>
+                  <span>এখনই</span>
+                </div>
+                <p class="text-emerald-300 text-xs">
+                  আপনার ওটিপি কোড: <strong class="text-amber-300 text-sm font-mono tracking-wider" id="mockSmsCode">123456</strong>
+                </p>
+                <button type="button" onclick="autoFillOtp()" class="mt-1 bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
+                  এক ক্লিকে ওটিপি বসান &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Header -->
+          <div id="gatewayTopBar" class="p-5 bg-[#e2136e] text-white flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-black text-base">
+                ৳
+              </div>
+              <div>
+                <h4 id="gatewayTitle" class="font-bold text-sm tracking-wide">bKash Payment Gateway</h4>
+                <p class="text-[10px] text-white/80">SunnahPay স্থায়ী কানেক্টর ইঞ্জিন</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-white/80 block">সম্মেলন ফি</span>
+              <span class="text-base font-black text-amber-300">৳ ৩০০.০০</span>
+            </div>
+          </div>
+
+          <!-- Sub Header Step -->
+          <div class="bg-slate-50 px-5 py-2.5 border-b border-slate-100 flex justify-between items-center text-xs text-slate-600 font-medium">
+            <span>প্রাপক: আস-সুন্নাহ ফাউন্ডেশন</span>
+            <span id="gatewayStepIndicator" class="bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 font-bold text-sunnah-800 text-[11px]">
+              ধাপ ১: নম্বর দিন
+            </span>
+          </div>
+
+          <!-- Gateway Body -->
+          <div class="p-6 space-y-5">
+            
+            <!-- Payment Channel Switcher -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-2">পেমেন্টের মাধ্যম বেছে নিন:</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="tabBkash" onclick="setGatewayMethod('bkash')" class="p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-pink-600 bg-pink-50 text-[#e2136e]">
+                  বিকাশ
+                </button>
+                <button type="button" id="tabNagad" onclick="setGatewayMethod('nagad')" class="p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-slate-200 text-[#f7941d] hover:border-orange-400">
+                  নগদ
+                </button>
+                <button type="button" id="tabCard" onclick="setGatewayMethod('card')" class="p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-slate-200 text-blue-700 hover:border-blue-400">
+                  কার্ড
+                </button>
+              </div>
+            </div>
+
+            <!-- Notice when session not started -->
+            <div id="gatewayLockedNotice" class="p-6 bg-amber-50/70 rounded-2xl border border-amber-200/80 text-center space-y-3">
+              <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+              </div>
+              <p class="font-bold text-xs text-amber-900">গেটওয়ে বর্তমানে অপেক্ষমাণ</p>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                বামপাশের ফর্মে নাম ও নম্বর দিয়ে <strong>"পেমেন্ট গেটওয়ে সক্রিয় করুন"</strong> বাটনে ক্লিক করলে সাথে সাথে লাইভ পেমেন্ট উইন্ডো উন্মুক্ত হবে।
+              </p>
+            </div>
+
+            <!-- GATEWAY STEP 1: WALLET / CARD INPUT -->
+            <div id="gwStep1" class="hidden space-y-4">
+              <div>
+                <label id="gwWalletLabel" class="block text-xs font-bold text-slate-700 mb-1.5">আপনার ওয়ালেট নম্বর:</label>
+                <input type="text" id="gwWalletInput" placeholder="01XXXXXXXXX" class="w-full px-4 py-3 rounded-2xl border border-slate-300 font-mono font-bold text-sm tracking-wider focus:ring-2 focus:ring-emerald-600">
+                <p class="text-[11px] text-slate-400 mt-1">যে একাউন্ট থেকে ৳ ৩০০ ফি কর্তন হবে।</p>
+              </div>
+              <button type="button" onclick="gwSubmitWallet()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-2 transition">
+                <span>ওটিপি কোড পাঠান</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- GATEWAY STEP 2: OTP VERIFICATION -->
+            <div id="gwStep2" class="hidden space-y-4 text-center">
+              <div>
+                <p class="text-xs text-slate-600 font-semibold">মোবাইলে প্রেরিত ৬ ডিজিটের ওটিপি দিন</p>
+                <input type="text" id="gwOtpInput" maxlength="6" placeholder="••••••" class="w-full my-3 px-4 py-3 text-center text-xl font-mono font-black tracking-widest rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div class="flex gap-2.5">
+                <button type="button" onclick="gwBackToStep1()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-3 rounded-2xl">পেছনে</button>
+                <button type="button" onclick="gwSubmitOtp()" class="w-2/3 bg-slate-900 hover:bg-black text-white text-xs font-bold py-3 rounded-2xl flex items-center justify-center gap-1.5">
+                  <span>ওটিপি নিশ্চিত করুন</span>
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- GATEWAY STEP 3: PIN VERIFICATION -->
+            <div id="gwStep3" class="hidden space-y-4 text-center">
+              <div>
+                <p class="text-xs text-slate-600 font-semibold">নিরাপত্তা পিন (PIN) প্রদান করুন</p>
+                <input type="password" id="gwPinInput" maxlength="5" placeholder="••••" class="w-full my-3 px-4 py-3 text-center text-xl font-mono font-black tracking-widest rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-600">
+                <p class="text-[11px] text-slate-400">ডেমো টেস্টের জন্য '1234' দিন</p>
+              </div>
+              <div class="flex gap-2.5">
+                <button type="button" onclick="gwBackToStep2()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-3 rounded-2xl">পেছনে</button>
+                <button type="button" id="btnGwFinalPay" onclick="gwSubmitFinalPayment()" class="w-2/3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-3 rounded-2xl flex items-center justify-center gap-1.5 shadow-md">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>পেমেন্ট নিশ্চিত করুন (৳ ৩০০)</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Trust footer -->
+          <div class="bg-slate-50 p-3 text-center border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>HMAC-SHA256 ক্রিপ্টোগ্রাফিক লেজার দ্বারা সংরক্ষিত</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- DIGITAL ADMIT CARD SECTION (APPEARS ON SUCCESS OR LOOKUP) -->
+    <div id="admitCardSection" class="hidden my-8 transition-all duration-300">
+      
+      <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 shadow-xl border-2 border-emerald-600" id="printableAdmitCard">
+        
+        <!-- Header -->
+        <div class="text-center border-b-2 border-dashed border-emerald-200 pb-5 mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-700"></i>
+            <span>পেমেন্ট সফল • আসন নিশ্চিত</span>
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black text-sunnah-900">আস-সুন্নাহ দাওয়াহ পুনর্মিলনী ২০২৬</h3>
+          <p class="text-xs text-slate-500 font-semibold">আস-সুন্নাহ দাওয়াহ অ্যান্ড রিসার্চ ইনস্টিটিউট</p>
+          <div class="mt-2.5 inline-block bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-1 rounded-xl text-xs font-bold font-mono">
+            রোল নম্বর: <span id="admitRollNo">ASD-2026-1001</span>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center">
+          <div class="sm:col-span-2 space-y-2 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[11px]">প্রশিক্ষণার্থীর নাম:</span>
+              <strong id="admitName" class="text-slate-900 text-sm"></strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">প্রশিক্ষণের ধারা:</span>
+              <span id="admitTrack" class="font-semibold text-emerald-800"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <span class="text-slate-400 block text-[11px]">ব্যাচ:</span>
+                <strong id="admitBatch" class="text-slate-800"></strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">জেলা:</span>
+                <strong id="admitDistrict" class="text-slate-800"></strong>
+              </div>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">মোবাইল:</span>
+              <span id="admitPhone" class="font-mono text-slate-700"></span>
+            </div>
+          </div>
+
+          <!-- QR Code -->
+          <div class="sm:col-span-1 flex flex-col items-center justify-center p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <div id="admitQrCode" class="p-1 bg-white rounded-lg"></div>
+            <span class="text-[9px] text-slate-400 mt-1 font-bold">গেটে স্ক্যান করুন</span>
+          </div>
+        </div>
+
+        <!-- Payment Meta Bar -->
+        <div class="mt-5 pt-4 border-t-2 border-dashed border-emerald-200 grid grid-cols-3 gap-1 text-center text-xs bg-emerald-50/60 p-2.5 rounded-xl">
+          <div>
+            <span class="text-slate-500 block text-[10px]">পরিশোধিত ফি:</span>
+            <strong class="text-emerald-800">৳ ৩০০</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block text-[10px]">পদ্ধতি:</span>
+            <strong id="admitMethod" class="text-slate-800">BKASH</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block text-[10px]">TrxID:</span>
+            <strong id="admitTrxId" class="text-slate-700 font-mono text-[10px]"></strong>
+          </div>
+        </div>
+
+        <!-- Print Action Buttons -->
+        <div class="no-print mt-6 flex justify-center gap-3">
+          <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>প্রিন্ট / PDF সেভ করুন</span>
+          </button>
+          <button onclick="document.getElementById('admitCardSection').classList.add('hidden')" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-5 py-2.5 rounded-xl text-xs transition">
+            বন্ধ করুন
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- REAL-TIME LIVE DATABASE & CONNECTORS STATUS SECTION -->
+    <div class="mt-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-4">
+      
+      <!-- Connectors Status Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="font-bold text-slate-800">সংযুক্ত ব্যাকএন্ড কানেক্টরসমূহ:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="https://docs.google.com/spreadsheets/d/1uyKUcfMZ5U_DFmYVziIaQYK2c-4Ez_xJejV0dNnb0sg/edit" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-200 transition">
+            <i data-lucide="sheet" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span>গুগল শিট লাইভ অটো-সিঙ্ক</span>
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">
+            <i data-lucide="shield-check" class="w-3 h-3 text-amber-700"></i>
+            <span>HMAC লেজার সুরক্ষিত</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 font-semibold">
+            <i data-lucide="webhook" class="w-3 h-3 text-blue-700"></i>
+            <span>আউটগোয়িং ওয়েবহুক রেডি</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">রিয়েল-টাইম লাইভ ডেটাবেজ মনিটর</h3>
+            <p class="text-xs text-slate-500">পেমেন্ট নিশ্চিত হওয়া মাত্রই স্বয়ংক্রিয়ভাবে ক্লাউড গুগল শিট ও ডেটাবেজে সংরক্ষিত হয়</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+          <span>মোট সংগৃহীত তহবিল: <strong id="liveTotalFunds" class="text-amber-600 font-bold text-sm">৳ ০</strong></span>
+          <span>মোট পরিশোধকারী: <strong id="liveTotalCount" class="text-sunnah-800 font-bold text-sm">০ জন</strong></span>
+        </div>
+      </div>
+
+      <!-- Live Stream Items Table / Feed -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 font-semibold border-b border-slate-100">
+            <tr>
+              <th class="pb-2.5">রোল নম্বর</th>
+              <th class="pb-2.5">প্রশিক্ষণার্থীর নাম</th>
+              <th class="pb-2.5">ধারা ও ব্যাচ</th>
+              <th class="pb-2.5">জেলা</th>
+              <th class="pb-2.5">ফি স্ট্যাটাস</th>
+              <th class="pb-2.5 text-right">পেমেন্টের সময়</th>
+            </tr>
+          </thead>
+          <tbody id="realtimeFeedBody" class="divide-y divide-slate-50">
+            <!-- Populated via SSE Realtime stream -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-6 text-xs text-slate-500 text-center mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© ২০২৬ আস-সুন্নাহ ফাউন্ডেশন | ইভেন্ট ম্যানেজমেন্ট বিভাগ</p>
+      <div class="flex items-center gap-4">
+        <a href="https://docs.google.com/spreadsheets/d/1uyKUcfMZ5U_DFmYVziIaQYK2c-4Ez_xJejV0dNnb0sg/edit" target="_blank" class="hover:text-emerald-700 font-semibold">গুগল শিট</a>
+        <button onclick="openLookupModal()" class="hover:text-sunnah-800">প্রবেশপত্র খুঁজুন</button>
+        <button onclick="openAdminModal()" class="hover:text-sunnah-800">অ্যাডমিন ড্যাশবোর্ড</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================= -->
+  <!-- MODALS -->
+  <!-- ============================================================= -->
+
+  <!-- 1. TICKET LOOKUP MODAL -->
+  <div id="lookupModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-slate-900 text-base">প্রবেশপত্র অনুসন্ধান</h3>
+        <button onclick="closeLookupModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">আপনার নিবন্ধিত মোবাইল নম্বর অথবা রোল নম্বর দিন:</p>
+      
+      <form id="lookupForm" class="space-y-3">
+        <input type="text" id="lookupInput" required placeholder="01XXXXXXXXX অথবা ASD-2026-XXXX" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-sunnah-800">
+        <button type="submit" id="btnLookup" class="w-full bg-sunnah-800 hover:bg-sunnah-900 text-amber-300 font-bold py-3 rounded-2xl text-xs transition">
+          প্রবেশপত্র বের করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN MODAL (WITH CONNECTORS CONTROLS) -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      
+      <!-- Login View -->
+      <div id="adminLoginView" class="max-w-xs mx-auto text-center py-6 space-y-4">
+        <div class="w-12 h-12 bg-sunnah-100 text-sunnah-800 rounded-2xl flex items-center justify-center mx-auto">
+          <i data-lucide="shield-lock" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg">অ্যাডমিন ড্যাশবোর্ড</h3>
+        <p class="text-xs text-slate-500">পিন কোড দিন (ডিফল্ট: sunnah2026)</p>
+        <form id="adminPinForm" class="space-y-3">
+          <input type="password" id="adminPin" required placeholder="পিন কোড লিখুন" class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-center font-bold text-sm tracking-widest">
+          <div class="flex gap-2">
+            <button type="button" onclick="closeAdminModal()" class="w-1/3 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-semibold">বাতিল</button>
+            <button type="submit" class="w-2/3 bg-sunnah-800 text-amber-300 py-2.5 rounded-xl text-xs font-bold">লগইন</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Data View -->
+      <div id="adminDataView" class="hidden space-y-5">
+        <div class="flex justify-between items-center border-b pb-3">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">আবেদন, লেজার ও কানেক্টর ব্যবস্থাপনা</h3>
+            <p class="text-xs text-slate-500">ক্লাউড গুগল শিট ও ক্রিপ্টোগ্রাফিক লেজার সংযুক্ত</p>
+          </div>
+          <div class="flex gap-2">
+            <a id="adminCsvDownloadBtn" href="/api/admin/export-csv?pin=sunnah2026" target="_blank" class="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 shadow">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>CSV ডাউনলোড</span>
+            </a>
+            <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Connectors Bar in Admin -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Google Sheets Action -->
+          <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-900 block">গুগল শিট ক্লাউড কানেক্টর</span>
+              <a href="https://docs.google.com/spreadsheets/d/1uyKUcfMZ5U_DFmYVziIaQYK2c-4Ez_xJejV0dNnb0sg/edit" target="_blank" class="text-[11px] text-emerald-700 underline font-medium">শিট ওপেন করুন &rarr;</a>
+            </div>
+            <button onclick="triggerGoogleSheetsFullSync()" id="btnForceSync" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
+              সম্পূর্ণ সিঙ্ক
+            </button>
+          </div>
+
+          <!-- Webhook URL Config -->
+          <div class="p-3 bg-blue-50 rounded-2xl border border-blue-200">
+            <span class="text-xs font-bold text-blue-900 block mb-1">আউটগোয়িং ওয়েবহুক (Zapier/SMS API):</span>
+            <div class="flex gap-1.5">
+              <input type="url" id="adminWebhookInput" placeholder="https://webhook.site/..." class="flex-1 px-2.5 py-1 rounded-lg border text-xs">
+              <button onclick="saveWebhookUrl()" class="bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold">সেভ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table of attendees -->
+        <div class="border rounded-2xl overflow-hidden max-h-64 overflow-y-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-bold border-b">
+              <tr>
+                <th class="p-2.5">রোল</th>
+                <th class="p-2.5">নাম ও মোবাইল</th>
+                <th class="p-2.5">ধারা</th>
+                <th class="p-2.5">ফি</th>
+                <th class="p-2.5">TrxID</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

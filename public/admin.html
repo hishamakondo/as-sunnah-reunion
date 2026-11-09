@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অ্যাডমিন প্যানেল | আস-সুন্নাহ দাওয়াহ পুনর্মিলনী</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sunnah: {
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased font-['Hind_Siliguri']">
+
+  <!-- ADMIN LOGIN OVERLAY -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 text-center">
+      <div class="w-14 h-14 bg-emerald-100 text-sunnah-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="shield-lock" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900">সম্মেলন অ্যাডমিন প্যানেল</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-6">আস-সুন্নাহ ফাউন্ডেশন ইভেন্ট ম্যানেজমেন্ট</p>
+
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <input type="password" id="adminPinInput" required placeholder="অ্যাডমিন পিন কোড দিন (ডিফল্ট: sunnah2026)" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-sm font-semibold tracking-wider focus:ring-2 focus:ring-sunnah-800">
+        </div>
+        <button type="submit" id="adminLoginBtn" class="w-full bg-sunnah-800 hover:bg-sunnah-900 text-amber-300 font-bold py-3 rounded-xl shadow transition text-sm">
+          লগইন করুন
+        </button>
+        <a href="index.html" class="inline-block text-xs text-slate-400 hover:text-slate-600 mt-2">
+          &larr; মূল ওয়েবসাইটে ফিরে যান
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD CONTAINER (Visible after Auth) -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Admin Top Nav -->
+    <header class="bg-sunnah-900 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-amber-500 rounded-lg flex items-center justify-center text-slate-950 font-bold">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm sm:text-base leading-tight">ইভেন্ট ড্যাশবোর্ড ও ব্যবস্থাপনা</h1>
+            <p class="text-[11px] text-emerald-200">আস-সুন্নাহ দাওয়াহ পুনর্মিলনী ২০২৬</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="/api/admin/export-csv" id="exportCsvBtn" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Excel / CSV ডাউনলোড</span>
+          </a>
+          <button onclick="adminLogout()" class="bg-emerald-950 hover:bg-red-950 text-slate-300 hover:text-red-300 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>লগআউট</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      
+      <!-- KPI STATS CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">মোট নিশ্চিত ও পেইড নিবন্ধন</p>
+            <h3 id="statTotalPaid" class="text-2xl font-black text-sunnah-900 mt-1">০</h3>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+              <i data-lucide="check-check" class="w-3.5 h-3.5"></i> শতভাগ পেমেন্ট ভেরিফায়েড
+            </p>
+          </div>
+          <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-xl flex items-center justify-center">
+            <i data-lucide="user-check" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">মোট সংগৃহীত তহবিল</p>
+            <h3 id="statTotalFunds" class="text-2xl font-black text-amber-600 mt-1">৳ ০</h3>
+            <p class="text-[11px] text-slate-500 mt-1">জনপ্রতি ফি: ৳ ৩০০</p>
+          </div>
+          <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">শায়খের জন্য জমা প্রশ্ন</p>
+            <h3 id="statQuestionsCount" class="text-2xl font-black text-blue-900 mt-1">০</h3>
+            <p class="text-[11px] text-blue-600 font-semibold mt-1">অধিবেশনে উপস্থাপনের জন্য</p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center">
+            <i data-lucide="message-square-text" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">আসন পূরণ হার</p>
+            <h3 id="statOccupancy" class="text-2xl font-black text-purple-900 mt-1">০%</h3>
+            <p class="text-[11px] text-slate-500 mt-1">সর্বমোট আসন: ৫০০ জন</p>
+          </div>
+          <div class="w-12 h-12 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center">
+            <i data-lucide="pie-chart" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TABS CONTROLLER -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        
+        <div class="flex border-b border-slate-200 bg-slate-50 px-4 sm:px-6 overflow-x-auto">
+          <button onclick="switchTab('registrations')" id="tabBtnRegistrations" class="py-4 px-4 font-bold text-xs sm:text-sm border-b-2 border-sunnah-800 text-sunnah-900 flex items-center gap-2 shrink-0">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>নিবন্ধন তালিকা</span>
+          </button>
+          <button onclick="switchTab('questions')" id="tabBtnQuestions" class="py-4 px-4 font-semibold text-xs sm:text-sm text-slate-600 hover:text-slate-900 border-b-2 border-transparent flex items-center gap-2 shrink-0">
+            <i data-lucide="help-circle" class="w-4 h-4 text-blue-600"></i>
+            <span>শায়খ আহমাদুল্লাহর প্রশ্নোত্তর (<span id="tabQuestionCount">0</span>)</span>
+          </button>
+          <button onclick="switchTab('batches')" id="tabBtnBatches" class="py-4 px-4 font-semibold text-xs sm:text-sm text-slate-600 hover:text-slate-900 border-b-2 border-transparent flex items-center gap-2 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-600"></i>
+            <span>ব্যাচভিত্তিক র‍্যাঙ্কিং</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: REGISTRATIONS LIST -->
+        <div id="tabContentRegistrations" class="p-4 sm:p-6 space-y-4">
+          
+          <!-- Filters and Search -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-between items-center">
+            <div class="relative w-full sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+              <input type="text" id="regSearchInput" placeholder="নাম, মোবাইল বা রোল নম্বর..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sunnah-800">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <!-- Filter by Batch -->
+              <select id="filterBatch" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="">সকল ব্যাচ</option>
+              </select>
+
+              <!-- Filter by Track -->
+              <select id="filterTrack" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="">সকল প্রশিক্ষণধারা</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase">
+                <tr>
+                  <th class="p-3">রোল</th>
+                  <th class="p-3">নাম ও মোবাইল</th>
+                  <th class="p-3">প্রশিক্ষণ ধারা</th>
+                  <th class="p-3">ব্যাচ</th>
+                  <th class="p-3">জেলা</th>
+                  <th class="p-3">পেমেন্ট</th>
+                  <th class="p-3">TrxID</th>
+                  <th class="p-3 text-right">পদক্ষেপ</th>
+                </tr>
+              </thead>
+              <tbody id="registrationsTableBody" class="divide-y divide-slate-100">
+                <!-- Data populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="noDataRow" class="hidden text-center py-8 text-slate-400 text-xs">
+            কোনো তথ্য পাওয়া যায়নি।
+          </div>
+
+        </div>
+
+        <!-- TAB 2: QUESTIONS FOR SHAYKH AHMADULLAH -->
+        <div id="tabContentQuestions" class="p-4 sm:p-6 space-y-4 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">শায়খ আহমাদুল্লাহর অধিবেশনের জন্য জমা হওয়া প্রশ্নসমূহ</h3>
+              <p class="text-xs text-slate-500">মঞ্চে উপস্থাপনের জন্য গুরুত্বপূর্ণ প্রশ্নগুলোকে স্টার (Star) করে রাখুন।</p>
+            </div>
+          </div>
+
+          <div id="questionsContainer" class="space-y-3">
+            <!-- Questions cards populated dynamically -->
+          </div>
+        </div>
+
+        <!-- TAB 3: BATCH ANALYTICS -->
+        <div id="tabContentBatches" class="p-4 sm:p-6 space-y-4 hidden">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">সর্বোচ্চ উপস্থিতির ব্যাচ র‍্যাঙ্কিং</h3>
+            <p class="text-xs text-slate-500">সম্মেলনে কোন ব্যাচের উপস্থিতি সবচেয়ে বেশি, তার লাইভ পরিসংখ্যান।</p>
+          </div>
+
+          <div id="batchRankingContainer" class="space-y-2">
+            <!-- Batch progress bars -->
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    let adminToken = localStorage.getItem('as_sunnah_admin_token') || '';
+    let dashboardData = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      if (adminToken) {
+        checkTokenAndLoad();
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('adminPinInput').value.trim();
+        const btn = document.getElementById('adminLoginBtn');
+        btn.disabled = true;
+        btn.textContent = "যাচাই হচ্ছে...";
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const data = await res.json();
+          btn.disabled = false;
+          btn.textContent = "লগইন করুন";
+
+          if (res.ok) {
+            adminToken = data.token;
+            localStorage.setItem('as_sunnah_admin_token', adminToken);
+            loadDashboard();
+          } else {
+            Swal.fire({ icon: 'error', title: 'ভুল পিন!', text: data.message, confirmButtonColor: '#065f46' });
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "লগইন করুন";
+          Swal.fire({ icon: 'error', title: 'সার্ভার ত্রুটি', text: 'সার্ভারে সংযোগ সম্ভব হয়নি।' });
+        }
+      });
+
+      // Filter events
+      document.getElementById('regSearchInput').addEventListener('input', applyFilters);
+      document.getElementById('filterBatch').addEventListener('change', applyFilters);
+      document.getElementById('filterTrack').addEventListener('change', applyFilters);
+    });
+
+    async function checkTokenAndLoad() {
+      try {
+        const res = await fetch('/api/admin/dashboard', {
+          headers: { 'Authorization': `Bearer ${adminToken}` }
+        });
+        if (res.ok) {
+          loadDashboard();
+        } else {
+          localStorage.removeItem('as_sunnah_admin_token');
+          adminToken = '';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/admin/dashboard', {
+          headers: { 'Authorization': `Bearer ${adminToken}` }
+        });
+        if (!res.ok) {
+          adminLogout();
+          return;
+        }
+
+        dashboardData = await res.json();
+
+        // Hide login modal, show dashboard
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        document.getElementById('adminApp').classList.remove('hidden');
+
+        // Update CSV link with token
+        document.getElementById('exportCsvBtn').href = `/api/admin/export-csv?token=${encodeURIComponent(adminToken)}`;
+
+        // Populate KPIs
+        document.getElementById('statTotalPaid').textContent = dashboardData.stats.totalConfirmed;
+        document.getElementById('statTotalFunds').textContent = `৳ ${dashboardData.stats.totalFunds.toLocaleString('bn-BD')}`;
+        document.getElementById('statQuestionsCount').textContent = dashboardData.questions.length;
+        document.getElementById('tabQuestionCount').textContent = dashboardData.questions.length;
+        document.getElementById('statOccupancy').textContent = `${dashboardData.stats.occupancyPercent}%`;
+
+        // Populate Filter dropdowns
+        populateFilterDropdowns();
+
+        // Render Table
+        renderTable(dashboardData.registrations);
+
+        // Render Questions
+        renderQuestions(dashboardData.questions);
+
+        // Render Batch Rankings
+        renderBatchRankings(dashboardData.batchStats);
+
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function populateFilterDropdowns() {
+      const batchSel = document.getElementById('filterBatch');
+      const trackSel = document.getElementById('filterTrack');
+
+      // Batches
+      const batches = Object.keys(dashboardData.batchStats);
+      batchSel.innerHTML = '<option value="">সকল ব্যাচ</option>' + batches.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      // Tracks
+      const tracks = Object.keys(dashboardData.trackStats);
+      trackSel.innerHTML = '<option value="">সকল প্রশিক্ষণধারা</option>' + tracks.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('registrationsTableBody');
+      const noData = document.getElementById('noDataRow');
+      tbody.innerHTML = '';
+
+      if (!list || list.length === 0) {
+        noData.classList.remove('hidden');
+        return;
+      }
+      noData.classList.add('hidden');
+
+      list.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-bold text-sunnah-900">${r.reg_no}</td>
+          <td class="p-3">
+            <div class="font-bold text-slate-900">${r.full_name}</div>
+            <div class="text-[11px] text-slate-500 font-mono">${r.phone}</div>
+          </td>
+          <td class="p-3">${r.training_track}</td>
+          <td class="p-3 font-semibold">${r.batch_number}</td>
+          <td class="p-3">${r.district}</td>
+          <td class="p-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              ৳ ${r.amount_paid} • ${r.payment_method}
+            </span>
+          </td>
+          <td class="p-3 font-mono text-[10px] text-slate-600 font-bold">${r.trx_id}</td>
+          <td class="p-3 text-right">
+            <a href="verify.html?reg=${encodeURIComponent(r.reg_no)}" target="_blank" class="text-sunnah-800 hover:text-sunnah-900 font-semibold underline text-xs">
+              যাচাই
+            </a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyFilters() {
+      if (!dashboardData) return;
+      const search = document.getElementById('regSearchInput').value.toLowerCase().trim();
+      const batch = document.getElementById('filterBatch').value;
+      const track = document.getElementById('filterTrack').value;
+
+      const filtered = dashboardData.registrations.filter(r => {
+        const matchSearch = !search ||
+          r.full_name.toLowerCase().includes(search) ||
+          r.phone.includes(search) ||
+          r.reg_no.toLowerCase().includes(search);
+        
+        const matchBatch = !batch || r.batch_number === batch;
+        const matchTrack = !track || r.training_track === track;
+
+        return matchSearch && matchBatch && matchTrack;
+      });
+
+      renderTable(filtered);
+    }
+
+    function renderQuestions(questions) {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      if (!questions || questions.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">এখনো কোনো প্রশ্ন জমা পড়েনি।</p>`;
+        return;
+      }
+
+      questions.forEach(q => {
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl border ${q.isStarred ? 'bg-amber-50/70 border-amber-300' : 'bg-white border-slate-200'} shadow-sm space-y-2`;
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <span class="text-xs font-bold text-slate-900">${q.fullName}</span>
+              <span class="text-[11px] text-slate-500">(${q.trainingTrack} - ${q.batchNumber})</span>
+            </div>
+            <button onclick="toggleStar('${q.regNo}')" class="text-xs px-2 py-1 rounded-lg border flex items-center gap-1 ${q.isStarred ? 'bg-amber-500 text-slate-950 font-bold border-amber-600' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">
+              <i data-lucide="star" class="w-3.5 h-3.5 ${q.isStarred ? 'fill-current' : ''}"></i>
+              <span>${q.isStarred ? 'বাছাইকৃত' : 'স্টার দিন'}</span>
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">"${q.question}"</p>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    async function toggleStar(regNo) {
+      try {
+        const res = await fetch('/api/admin/question/toggle-star', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${adminToken}`
+          },
+          body: JSON.stringify({ regNo })
+        });
+        if (res.ok) {
+          loadDashboard();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderBatchRankings(batchStats) {
+      const container = document.getElementById('batchRankingContainer');
+      container.innerHTML = '';
+
+      const sorted = Object.entries(batchStats).sort((a, b) => b[1] - a[1]);
+      const maxCount = sorted[0] ? Math.max(sorted[0][1], 1) : 1;
+
+      sorted.forEach(([batch, count], idx) => {
+        const pct = Math.round((count / maxCount) * 100);
+        const isLeading = idx === 0 && count > 0;
+
+        const row = document.createElement('div');
+        row.className = "p-3 bg-white rounded-xl border border-slate-200 space-y-1";
+        row.innerHTML = `
+          <div class="flex justify-between text-xs font-bold">
+            <span class="flex items-center gap-1.5">
+              <span>${batch}</span>
+              ${isLeading ? '<span class="bg-amber-400 text-slate-950 text-[10px] px-1.5 py-0.2 rounded font-black">শীর্ষে (সম্মাননা প্রার্থী)</span>' : ''}
+            </span>
+            <span>${count} জন</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div class="${isLeading ? 'bg-amber-500' : 'bg-emerald-700'} h-2.5 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabContentRegistrations').classList.add('hidden');
+      document.getElementById('tabContentQuestions').classList.add('hidden');
+      document.getElementById('tabContentBatches').classList.add('hidden');
+
+      ['Registrations', 'Questions', 'Batches'].forEach(t => {
+        const btn = document.getElementById(`tabBtn${t}`);
+        btn.classList.remove('border-sunnah-800', 'text-sunnah-900');
+        btn.classList.add('border-transparent', 'text-slate-600');
+      });
+
+      if (tab === 'registrations') {
+        document.getElementById('tabContentRegistrations').classList.remove('hidden');
+        document.getElementById('tabBtnRegistrations').classList.add('border-sunnah-800', 'text-sunnah-900');
+      } else if (tab === 'questions') {
+        document.getElementById('tabContentQuestions').classList.remove('hidden');
+        document.getElementById('tabBtnQuestions').classList.add('border-sunnah-800', 'text-sunnah-900');
+      } else if (tab === 'batches') {
+        document.getElementById('tabContentBatches').classList.remove('hidden');
+        document.getElementById('tabBtnBatches').classList.add('border-sunnah-800', 'text-sunnah-900');
+      }
+    }
+
+    function adminLogout() {
+      localStorage.removeItem('as_sunnah_admin_token');
+      adminToken = '';
+      location.reload();
+    }
+  </script>
+</body>
+</html>
