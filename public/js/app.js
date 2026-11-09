@@ -1,9 +1,10 @@
-// As-Sunnah Dawah Reunion - Connected Live Real-time Portal Logic
+// As-Sunnah Dawah Reunion - Official bKash Gateway Client (01329563245)
 
 let currentSession = null;
-let currentMethod = 'bkash';
+let bkashMode = 'DIRECT'; // 'DIRECT' or 'INSTANT'
 let adminAuthPin = 'sunnah2026';
 let eventSource = null;
+const OFFICIAL_BKASH_NUMBER = "01329563245";
 
 document.addEventListener('DOMContentLoaded', () => {
   loadConfig();
@@ -67,7 +68,7 @@ function initRealtimeStream() {
     });
 
     eventSource.onerror = () => {
-      // Reconnect automatically handled by browser EventSource
+      // Automatic reconnect
     };
   } catch (err) {
     console.error("SSE error:", err);
@@ -109,8 +110,8 @@ function createFeedRow(item, isNew = false) {
     <td class="py-2.5 text-slate-600">${item.training_track} <span class="text-slate-400">(${item.batch_number})</span></td>
     <td class="py-2.5 text-slate-600">${item.district}</td>
     <td class="py-2.5">
-      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-        পরিশোধিত ৳ ৩০০
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-bkash">
+        বিকাশ ৳ ২০০
       </span>
     </td>
     <td class="py-2.5 text-right font-mono text-slate-400 text-[11px]">${timeFormatted}</td>
@@ -272,7 +273,7 @@ async function handleInitiateRegistration(e) {
     }
 
     currentSession = data;
-    activateGatewayWithSession(data);
+    activateBkashGateway(data);
 
   } catch (err) {
     btn.disabled = false;
@@ -281,59 +282,111 @@ async function handleInitiateRegistration(e) {
   }
 }
 
-// 5. In-House Gateway Controller
-function activateGatewayWithSession(session) {
+// 5. Official bKash Gateway Actions (Direct In-Page Checkout)
+function activateBkashGateway(session) {
   document.getElementById('gatewayLockedNotice').classList.add('hidden');
+  const activeDiv = document.getElementById('gwActiveCheckout');
+  if (activeDiv) activeDiv.classList.remove('hidden');
+  
+  // Fill in default values
+  if (document.getElementById('gwApplicantName')) {
+    document.getElementById('gwApplicantName').textContent = session.summary.fullName || session.fullName;
+  }
+  const walletInput = document.getElementById('gwWalletInput');
+  if (walletInput) {
+    walletInput.value = session.summary.phone || session.phone;
+  }
+
+  // Reset checkout steps
   document.getElementById('gwStep1').classList.remove('hidden');
   document.getElementById('gwStep2').classList.add('hidden');
   document.getElementById('gwStep3').classList.add('hidden');
   document.getElementById('mockSmsAlert').classList.add('hidden');
 
-  document.getElementById('gwWalletInput').value = session.summary.phone;
-  document.getElementById('gatewayStepIndicator').textContent = "ধাপ ১: নম্বর নিশ্চিত করুন";
-
   const gwCard = document.getElementById('gatewayCard');
-  gwCard.classList.add('ring-4', 'ring-emerald-500/40');
-  setTimeout(() => gwCard.classList.remove('ring-4', 'ring-emerald-500/40'), 1200);
+  gwCard.classList.add('ring-4', 'ring-pink-500/40');
+  setTimeout(() => gwCard.classList.remove('ring-4', 'ring-pink-500/40'), 1200);
 
   if (window.innerWidth < 1024) {
     gwCard.scrollIntoView({ behavior: 'smooth' });
   }
+
+  // Automatically request OTP for the applicant's bKash number immediately
+  setTimeout(() => {
+    gwSubmitWallet();
+  }, 300);
 }
 
-function setGatewayMethod(method) {
-  currentMethod = method;
-  const tabB = document.getElementById('tabBkash');
-  const tabN = document.getElementById('tabNagad');
-  const tabC = document.getElementById('tabCard');
-  const topBar = document.getElementById('gatewayTopBar');
-  const title = document.getElementById('gatewayTitle');
-  const walletLabel = document.getElementById('gwWalletLabel');
+function copyBkashNumber() {
+  navigator.clipboard.writeText(OFFICIAL_BKASH_NUMBER).then(() => {
+    const textEl = document.getElementById('copyBtnText');
+    if (textEl) {
+      textEl.textContent = "কপি হয়েছে!";
+      setTimeout(() => { textEl.textContent = "কপি করুন"; }, 2000);
+    }
+  });
+}
 
-  [tabB, tabN, tabC].forEach(t => t.className = "p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-slate-200 text-slate-500");
+// MODE 1: Direct Send Money TrxID Verification
+async function submitDirectTrxPayment() {
+  if (!currentSession) {
+    Swal.fire({ icon: 'warning', title: 'ফর্ম পূরণ আবশ্যক', text: 'আগে বামপাশের ফর্মে আপনার তথ্য পূরণ করুন।' });
+    return;
+  }
 
-  if (method === 'bkash') {
-    tabB.className = "p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-pink-600 bg-pink-50 text-[#e2136e]";
-    topBar.className = "p-5 bg-[#e2136e] text-white flex items-center justify-between transition-colors";
-    title.textContent = "bKash Payment Gateway";
-    walletLabel.textContent = "আপনার বিকাশ নম্বর:";
-  } else if (method === 'nagad') {
-    tabN.className = "p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-orange-500 bg-orange-50 text-[#f7941d]";
-    topBar.className = "p-5 bg-[#f7941d] text-white flex items-center justify-between transition-colors";
-    title.textContent = "Nagad Payment Gateway";
-    walletLabel.textContent = "আপনার নগদ নম্বর:";
-  } else {
-    tabC.className = "p-2.5 border-2 rounded-2xl text-center text-xs font-black transition border-blue-600 bg-blue-50 text-blue-700";
-    topBar.className = "p-5 bg-blue-700 text-white flex items-center justify-between transition-colors";
-    title.textContent = "Visa / MasterCard / Banking";
-    walletLabel.textContent = "কার্ড নম্বর বা মোবাইল নম্বর:";
+  const senderPhone = document.getElementById('gwSenderBkash').value.trim();
+  const trxId = document.getElementById('gwDirectTrxId').value.trim().toUpperCase();
+
+  if (!senderPhone || senderPhone.length < 11) {
+    Swal.fire({ icon: 'warning', title: 'প্রেরক নম্বর দিন', text: 'যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন তা দিন।' });
+    return;
+  }
+
+  if (!trxId || trxId.length < 8) {
+    Swal.fire({ icon: 'warning', title: 'TrxID প্রয়োজন', text: 'বিকাশ থেকে প্রাপ্ত সঠিক ট্রানজেকশন আইডি দিন।' });
+    return;
+  }
+
+  const btn = document.getElementById('btnVerifyDirectTrx');
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="inline-block animate-spin mr-1">🔄</span> TrxID যাচাই হচ্ছে...`;
+
+  try {
+    const res = await fetch('/api/gateway/process-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId: currentSession.sessionId,
+        paymentMode: 'DIRECT_TRX',
+        senderBkashNumber: senderPhone,
+        trxIdInput: trxId
+      })
+    });
+
+    const data = await res.json();
+    btn.disabled = false;
+    btn.innerHTML = orig;
+
+    if (!res.ok) {
+      Swal.fire({ icon: 'error', title: 'যাচাই ব্যর্থ!', text: data.message, confirmButtonColor: '#065f46' });
+      return;
+    }
+
+    onPaymentSuccess(data);
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+    Swal.fire({ icon: 'error', title: 'সার্ভার ত্রুটি', text: 'পেমেন্ট যাচাই করা যায়নি।' });
   }
 }
 
+// MODE 2: In-browser Instant Checkout
 async function gwSubmitWallet() {
   const walletNo = document.getElementById('gwWalletInput').value.trim();
-  if (!walletNo || walletNo.length < 7) {
-    Swal.fire({ icon: 'warning', title: 'নম্বর প্রয়োজন', text: 'অনুগ্রহ করে সঠিক নম্বর দিন।' });
+  if (!walletNo || walletNo.length < 11) {
+    Swal.fire({ icon: 'warning', title: 'বিকাশ নম্বর দিন', text: 'অনুগ্রহ করে সঠিক বিকাশ নম্বর দিন।' });
     return;
   }
 
@@ -352,7 +405,6 @@ async function gwSubmitWallet() {
 
     document.getElementById('gwStep1').classList.add('hidden');
     document.getElementById('gwStep2').classList.remove('hidden');
-    document.getElementById('gatewayStepIndicator').textContent = "ধাপ ২: ওটিপি কোড দিন";
 
     const smsBox = document.getElementById('mockSmsAlert');
     document.getElementById('mockSmsCode').textContent = data.otp;
@@ -373,7 +425,6 @@ function gwBackToStep1() {
   document.getElementById('gwStep2').classList.add('hidden');
   document.getElementById('gwStep1').classList.remove('hidden');
   document.getElementById('mockSmsAlert').classList.add('hidden');
-  document.getElementById('gatewayStepIndicator').textContent = "ধাপ ১: নম্বর দিন";
 }
 
 function gwSubmitOtp() {
@@ -386,7 +437,6 @@ function gwSubmitOtp() {
   document.getElementById('gwStep2').classList.add('hidden');
   document.getElementById('mockSmsAlert').classList.add('hidden');
   document.getElementById('gwStep3').classList.remove('hidden');
-  document.getElementById('gatewayStepIndicator').textContent = "ধাপ ৩: পিন দিন";
   document.getElementById('gwPinInput').value = "1234";
   document.getElementById('gwPinInput').focus();
 }
@@ -395,7 +445,6 @@ function gwBackToStep2() {
   document.getElementById('gwStep3').classList.add('hidden');
   document.getElementById('gwStep2').classList.remove('hidden');
   document.getElementById('mockSmsAlert').classList.remove('hidden');
-  document.getElementById('gatewayStepIndicator').textContent = "ধাপ ২: ওটিপি দিন";
 }
 
 async function gwSubmitFinalPayment() {
@@ -419,8 +468,8 @@ async function gwSubmitFinalPayment() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         sessionId: currentSession.sessionId,
-        paymentMethod: currentMethod,
-        walletNumber: wallet,
+        paymentMode: 'CHECKOUT',
+        senderBkashNumber: wallet,
         otp,
         pin
       })
@@ -435,30 +484,33 @@ async function gwSubmitFinalPayment() {
       return;
     }
 
-    // Success!
-    document.getElementById('gwStep3').classList.add('hidden');
-    document.getElementById('gatewayLockedNotice').classList.remove('hidden');
-    document.getElementById('gatewayStepIndicator').textContent = "পেমেন্ট সম্পন্ন";
-    document.getElementById('regForm').reset();
-    document.getElementById('phoneStatusBadge').textContent = "দেশ নির্বাচন করে নম্বর দিন";
-    document.getElementById('phoneStatusBadge').className = "text-[11px] font-semibold text-slate-400";
-    currentSession = null;
-
-    Swal.fire({
-      icon: 'success',
-      title: 'নিবন্ধন ও পেমেন্ট সফল!',
-      text: `আলহামদুলিল্লাহ! আপনার ৳ ৩০০ ফি পরিশোধিত হয়েছে এবং গুগল শিটে স্বয়ংক্রিয়ভাবে সিঙ্ক হয়েছে। রোল: ${data.registration.reg_no}`,
-      confirmButtonText: 'ডিজিটাল প্রবেশপত্র দেখুন',
-      confirmButtonColor: '#065f46'
-    }).then(() => {
-      displayAdmitCard(data.registration);
-    });
+    onPaymentSuccess(data);
 
   } catch (err) {
     payBtn.disabled = false;
     payBtn.innerHTML = origText;
     Swal.fire({ icon: 'error', title: 'সার্ভার ত্রুটি', text: 'পেমেন্ট সম্পন্ন করা যায়নি।' });
   }
+}
+
+function onPaymentSuccess(data) {
+  const activeDiv = document.getElementById('gwActiveCheckout');
+  if (activeDiv) activeDiv.classList.add('hidden');
+  document.getElementById('gatewayLockedNotice').classList.remove('hidden');
+  document.getElementById('regForm').reset();
+  document.getElementById('phoneStatusBadge').textContent = "দেশ নির্বাচন করে নম্বর দিন";
+  document.getElementById('phoneStatusBadge').className = "text-[11px] font-semibold text-slate-400";
+  currentSession = null;
+
+  Swal.fire({
+    icon: 'success',
+    title: 'বিকাশ পেমেন্ট সফল!',
+    text: `আলহামদুলিল্লাহ! আপনার ৳ ২০০ বিকাশ ফি যাচাই হয়েছে এবং গুগল শিটে সংরক্ষিত হয়েছে। রোল: ${data.registration.reg_no}`,
+    confirmButtonText: 'ডিজিটাল প্রবেশপত্র দেখুন',
+    confirmButtonColor: '#065f46'
+  }).then(() => {
+    displayAdmitCard(data.registration);
+  });
 }
 
 // 6. Display Admit Card
@@ -586,10 +638,6 @@ async function loadAdminData() {
     document.getElementById('adminDataView').classList.remove('hidden');
     document.getElementById('adminCsvDownloadBtn').href = `/api/admin/export-csv?pin=${encodeURIComponent(adminAuthPin)}`;
 
-    if (data.connectors && data.connectors.webhook) {
-      document.getElementById('adminWebhookInput').value = data.connectors.webhook.url || '';
-    }
-
     const tbody = document.getElementById('adminTableBody');
     tbody.innerHTML = '';
     data.registrations.forEach(r => {
@@ -602,8 +650,8 @@ async function loadAdminData() {
           <div class="text-[10px] text-slate-500 font-mono">${r.display_phone || r.phone}</div>
         </td>
         <td class="p-2.5 text-[11px]">${r.training_track}</td>
-        <td class="p-2.5 font-bold text-emerald-800 text-[11px]">৳ ${r.amount_paid}</td>
-        <td class="p-2.5 font-mono text-[10px] text-slate-600">${r.trx_id}</td>
+        <td class="p-2.5 font-bold text-bkash text-[11px]">৳ ${r.amount_paid}</td>
+        <td class="p-2.5 font-mono text-[10px] text-slate-700 font-bold">${r.trx_id}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -614,7 +662,6 @@ async function loadAdminData() {
   }
 }
 
-// Admin Action: Full Google Sheets Sync
 async function triggerGoogleSheetsFullSync() {
   const btn = document.getElementById('btnForceSync');
   const orig = btn.innerHTML;
@@ -642,27 +689,5 @@ async function triggerGoogleSheetsFullSync() {
     btn.disabled = false;
     btn.innerHTML = orig;
     Swal.fire({ icon: 'error', title: 'ত্রুটি', text: 'গুগল শিট সিঙ্ক করা যায়নি।' });
-  }
-}
-
-// Admin Action: Save Webhook URL
-async function saveWebhookUrl() {
-  const webhookUrl = document.getElementById('adminWebhookInput').value.trim();
-
-  try {
-    const res = await fetch('/api/connectors/save-webhook', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${adminAuthPin}`
-      },
-      body: JSON.stringify({ webhookUrl })
-    });
-
-    if (res.ok) {
-      Swal.fire({ icon: 'success', title: 'সংরক্ষিত!', text: 'আউটগোয়িং ওয়েবহুক ইউআরএল সফলভাবে হালনাগাদ হয়েছে।' });
-    }
-  } catch (e) {
-    console.error(e);
   }
 }

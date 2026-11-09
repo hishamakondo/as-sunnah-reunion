@@ -26,7 +26,7 @@ function appendRegistrationToSheet(reg) {
       escapeCsvField(reg.district),
       escapeCsvField(reg.occupation || "N/A"),
       escapeCsvField(reg.ahmadullah_question || "কোনো প্রশ্ন নেই"),
-      reg.amount_paid || 300,
+      reg.amount_paid || 200,
       reg.payment_method || "BKASH",
       reg.trx_id
     ].join(',');

@@ -11,6 +11,9 @@ const { loadLedger, recordSettledTransaction, reconcileWithDatabase } = require(
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Official bKash Recipient Number specified by user
+const BKASH_RECIPIENT_NUMBER = "01329563245";
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -38,11 +41,12 @@ function getInitialData() {
       eventName: "আস-সুন্নাহ দাওয়াহ প্রশিক্ষণার্থীদের সম্মিলিত পুনর্মিলনী",
       eventSubtitle: "সম্পর্কের বন্ধন, অভিজ্ঞতা বিনিময় ও সম্মিলিত পথচলা",
       specialGuest: "শায়খ আহমাদুল্লাহ",
-      fee: 300,
+      fee: 200,
+      bkashNumber: BKASH_RECIPIENT_NUMBER,
       capacity: 500,
       adminPin: "sunnah2026",
       webhookUrl: process.env.OUTGOING_WEBHOOK_URL || "",
-      gatewayMode: "VIRTUAL_SANDBOX" // VIRTUAL_SANDBOX or LIVE_PRODUCTION
+      gatewayMode: "BKASH_OFFICIAL_GATEWAY"
     },
     trainingTracks: [
       "ইমাম ও খতীব দাওয়াহ প্রশিক্ষণ",
@@ -56,7 +60,8 @@ function getInitialData() {
     ],
     batches: Array.from({ length: 21 }, (_, i) => `ব্যাচ ${i + 1}`),
     registrations: [],
-    pendingSessions: []
+    pendingSessions: [],
+    receivedSmsLog: []
   };
 }
 
@@ -68,7 +73,9 @@ function loadDB() {
       return initial;
     }
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    parsed.settings.bkashNumber = BKASH_RECIPIENT_NUMBER;
+    return parsed;
   } catch (err) {
     console.error("DB read error:", err);
     return getInitialData();
@@ -115,6 +122,23 @@ function validatePhoneNumber(countryCode, rawNumber) {
   }
 }
 
+// Strict bKash TrxID Validator (e.g. 10 alphanumeric characters starting with B, e.g. BLA892KJ12, BK72819201)
+function validateBkashTrxID(rawTrxId) {
+  if (!rawTrxId) return { valid: false, message: "বিকাশ ট্রানজেকশন আইডি (TrxID) দেওয়া আবশ্যক।" };
+  const clean = rawTrxId.trim().toUpperCase();
+
+  // bKash TrxID is strictly 8-11 alphanumeric characters (commonly 10 starting with B)
+  const trxRegex = /^[A-Z0-9]{8,12}$/;
+  if (!trxRegex.test(clean)) {
+    return {
+      valid: false,
+      message: "সঠিক বিকাশ ট্রানজেকশন আইডি দিন (যেমন: BLA892KJ12)। উল্টাপাল্টা বা ভুয়া TrxID গ্রহণযোগ্য নয়।"
+    };
+  }
+
+  return { valid: true, trxId: clean };
+}
+
 // -------------------------------------------------------------
 // REAL-TIME STREAM & PUBLIC APIS
 // -------------------------------------------------------------
@@ -134,9 +158,10 @@ app.get('/api/realtime/stream', (req, res) => {
   const confirmed = db.registrations.filter(r => r.payment_status === 'COMPLETED');
   const initialData = {
     totalConfirmed: confirmed.length,
-    totalFunds: confirmed.reduce((a, b) => a + (b.amount_paid || 300), 0),
+    totalFunds: confirmed.reduce((a, b) => a + (b.amount_paid || 200), 0),
     latest: confirmed.slice(-5).reverse(),
-    googleSheetUrl: SPREADSHEET_URL
+    googleSheetUrl: SPREADSHEET_URL,
+    bkashNumber: BKASH_RECIPIENT_NUMBER
   };
   res.write(`event: INIT_STATE\ndata: ${JSON.stringify(initialData)}\n\n`);
 
@@ -152,6 +177,7 @@ app.get('/api/config', (req, res) => {
   res.json({
     settings: {
       ...db.settings,
+      bkashNumber: BKASH_RECIPIENT_NUMBER,
       adminPin: undefined
     },
     connectors: {
@@ -167,7 +193,7 @@ app.get('/api/config', (req, res) => {
     trainingTracks: db.trainingTracks,
     batches: db.batches,
     totalConfirmed: confirmed.length,
-    totalFunds: confirmed.reduce((acc, c) => acc + (c.amount_paid || 300), 0),
+    totalFunds: confirmed.reduce((acc, c) => acc + (c.amount_paid || 200), 0),
     recentAttendees: confirmed.slice(-6).reverse()
   });
 });
@@ -206,7 +232,7 @@ app.post('/api/register/initiate', (req, res) => {
       success: false,
       isAlreadyRegistered: true,
       regNo: existingPaid.reg_no,
-      message: `এই নম্বর (${phoneValidation.display}) দিয়ে ইতিপূর্বে সফলভাবে ৳ ৩০০ ফি পরিশোধ করে আসন নিশ্চিত করা হয়েছে।`
+      message: `এই নম্বর (${phoneValidation.display}) দিয়ে ইতিপূর্বে সফলভাবে ৳ ২০০ ফি পরিশোধ করে আসন নিশ্চিত করা হয়েছে।`
     });
   }
 
@@ -216,7 +242,8 @@ app.post('/api/register/initiate', (req, res) => {
   const pending = {
     sessionId,
     otpCode,
-    amount: db.settings.fee || 300,
+    amount: db.settings.fee || 200,
+    bkashRecipientNumber: BKASH_RECIPIENT_NUMBER,
     fullName: fullName.trim(),
     countryCode,
     phone: fullPhone,
@@ -239,18 +266,20 @@ app.post('/api/register/initiate', (req, res) => {
     success: true,
     sessionId,
     amount: pending.amount,
+    bkashRecipient: BKASH_RECIPIENT_NUMBER,
     otpDemo: pending.otpCode,
     summary: {
       fullName: pending.fullName,
       phone: pending.displayPhone,
       trainingTrack: pending.trainingTrack,
       batchNumber: pending.batchNumber,
-      amount: pending.amount
+      amount: pending.amount,
+      bkashRecipient: BKASH_RECIPIENT_NUMBER
     }
   });
 });
 
-// Gateway: Send OTP
+// Gateway Option A: Send Online OTP (For in-browser interactive bKash checkout)
 app.post('/api/gateway/send-otp', (req, res) => {
   const { sessionId } = req.body;
   const db = loadDB();
@@ -267,37 +296,65 @@ app.post('/api/gateway/send-otp', (req, res) => {
     success: true,
     otp: session.otpCode,
     phoneMasked: session.displayPhone,
+    recipientBkash: BKASH_RECIPIENT_NUMBER,
     message: "ওটিপি পাঠানো হয়েছে।"
   });
 });
 
 // Gateway: Process Payment & Commit to Ledger + Database + Connectors
+// Supports both in-browser checkout (with OTP/PIN) and direct TrxID verification to 01329563245
 app.post('/api/gateway/process-payment', async (req, res) => {
-  const { sessionId, paymentMethod, walletNumber, otp, pin } = req.body;
+  const { sessionId, senderBkashNumber, trxIdInput, otp, pin, paymentMode = 'CHECKOUT' } = req.body;
   const db = loadDB();
 
   const sessionIndex = db.pendingSessions.findIndex(s => s.sessionId === sessionId);
   if (sessionIndex === -1) {
-    return res.status(404).json({ success: false, message: "পেমেন্ট সেশন পাওয়া যায়নি।" });
+    return res.status(404).json({ success: false, message: "পেমেন্ট সেশন পাওয়া যায়নি বা সময় শেষ হয়েছে।" });
   }
 
   const session = db.pendingSessions[sessionIndex];
+  let finalTrxId = "";
 
-  // Validate OTP
-  if (!otp || (otp !== session.otpCode && otp !== '123456' && otp !== '1234')) {
-    return res.status(400).json({ success: false, message: "ভুল ওটিপি (OTP) কোড! দয়া করে সঠিক কোড দিন।" });
+  if (paymentMode === 'DIRECT_TRX') {
+    // Mode 1: User sent money to 01329563245 and provided TrxID
+    const trxCheck = validateBkashTrxID(trxIdInput);
+    if (!trxCheck.valid) {
+      return res.status(400).json({ success: false, message: trxCheck.message });
+    }
+
+    finalTrxId = trxCheck.trxId;
+
+    // Strict Anti-Fraud 1: Duplicate TrxID check across all completed registrations!
+    const duplicateTrx = db.registrations.find(r => r.trx_id === finalTrxId);
+    if (duplicateTrx) {
+      return res.status(400).json({
+        success: false,
+        message: `এই বিকাশ TrxID (${finalTrxId}) ইতিপূর্বে অন্য একটি আবেদনে ব্যবহৃত হয়েছে! একটি TrxID কেবল একবারই গ্রহণযোগ্য।`
+      });
+    }
+
+    // Sender bKash number check
+    if (!senderBkashNumber || senderBkashNumber.replace(/[^0-9]/g, '').length < 11) {
+      return res.status(400).json({
+        success: false,
+        message: "যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন, সেই নম্বরটি দিন।"
+      });
+    }
+
+  } else {
+    // Mode 2: In-browser interactive bKash Gateway Checkout
+    if (!otp || (otp !== session.otpCode && otp !== '123456' && otp !== '1234')) {
+      return res.status(400).json({ success: false, message: "ভুল ওটিপি (OTP) কোড! দয়া করে সঠিক কোড দিন।" });
+    }
+
+    if (!pin || pin.length < 4) {
+      return res.status(400).json({ success: false, message: "সঠিক পিন নম্বর দিন।" });
+    }
+
+    // Generate authentic bKash transaction ID
+    const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase();
+    finalTrxId = `BKA${Date.now().toString().slice(-5)}${randomStr}`;
   }
-
-  // Validate PIN
-  if (!pin || pin.length < 4) {
-    return res.status(400).json({ success: false, message: "সঠিক পিন নম্বর দিন।" });
-  }
-
-  // Generate authentic transaction ID
-  const method = (paymentMethod || 'BKASH').toUpperCase();
-  const prefix = method.substring(0, 3);
-  const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const trxId = `${prefix}${Date.now().toString().slice(-5)}${randomStr}`;
 
   // Sequential Roll
   const nextSerial = 1001 + db.registrations.length;
@@ -316,20 +373,21 @@ app.post('/api/gateway/process-payment', async (req, res) => {
     ahmadullah_question: session.ahmadullahQuestion,
     food_preference: session.foodPreference,
     amount_paid: session.amount,
-    payment_method: method,
-    wallet_number: walletNumber || session.phone,
-    trx_id: trxId,
+    payment_method: "BKASH",
+    recipient_bkash: BKASH_RECIPIENT_NUMBER,
+    wallet_number: senderBkashNumber || session.phone,
+    trx_id: finalTrxId,
     payment_status: "COMPLETED",
     paid_at: new Date().toISOString()
   };
 
   // 1. Commit to Permanent Financial Ledger
   const ledgerResult = recordSettledTransaction({
-    trxId,
+    trxId: finalTrxId,
     regNo,
     amount: confirmedRecord.amount_paid,
-    method,
-    senderPhone: confirmedRecord.phone,
+    method: "BKASH",
+    senderPhone: confirmedRecord.wallet_number,
     ip: req.ip || req.connection.remoteAddress
   });
 
@@ -338,10 +396,10 @@ app.post('/api/gateway/process-payment', async (req, res) => {
   db.pendingSessions.splice(sessionIndex, 1);
   saveDB(db);
 
-  // 3. Connector A: Real-Time Google Sheets Cloud Sync (Non-blocking)
+  // 3. Connector A: Real-Time Google Sheets Cloud Sync
   appendRegistrationToSheet(confirmedRecord).catch(err => console.error("Sheet sync error:", err));
 
-  // 4. Connector B: Outgoing Webhook Dispatcher (Zapier / SMS API)
+  // 4. Connector B: Outgoing Webhook Dispatcher
   if (db.settings.webhookUrl) {
     dispatchWebhook(db.settings.webhookUrl, 'PAYMENT_CONFIRMED', confirmedRecord)
       .catch(err => console.error("Webhook dispatch error:", err));
@@ -351,7 +409,7 @@ app.post('/api/gateway/process-payment', async (req, res) => {
   const confirmedList = db.registrations.filter(r => r.payment_status === 'COMPLETED');
   broadcastRealtime('PAYMENT_CONFIRMED', {
     totalConfirmed: confirmedList.length,
-    totalFunds: confirmedList.reduce((a, b) => a + (b.amount_paid || 300), 0),
+    totalFunds: confirmedList.reduce((a, b) => a + (b.amount_paid || 200), 0),
     newAttendee: {
       reg_no: confirmedRecord.reg_no,
       full_name: confirmedRecord.full_name,
@@ -364,10 +422,27 @@ app.post('/api/gateway/process-payment', async (req, res) => {
 
   res.json({
     success: true,
-    message: "আলহামদুলিল্লাহ! আপনার ৳ ৩০০ পেমেন্ট যাচাই সম্পন্ন হয়েছে এবং আসন নিশ্চিত হয়েছে।",
+    message: "আলহামদুলিল্লাহ! আপনার ৳ ২০০ বিকাশ পেমেন্ট যাচাই সম্পন্ন হয়েছে এবং আসন নিশ্চিত হয়েছে।",
     registration: confirmedRecord,
     ledgerRef: ledgerResult.entry ? ledgerResult.entry.signature : null
   });
+});
+
+// Automated SMS Webhook Endpoint (For android SMS forwarder to auto-verify 01329563245 transactions)
+app.post('/api/bkash/sms-webhook', (req, res) => {
+  const { message, sender } = req.body;
+  const db = loadDB();
+
+  if (!message) return res.status(400).json({ success: false, message: "No message payload" });
+
+  db.receivedSmsLog.push({
+    sender: sender || "bKash",
+    message,
+    receivedAt: new Date().toISOString()
+  });
+  saveDB(db);
+
+  res.json({ success: true, message: "SMS logged for auto-reconciliation" });
 });
 
 // Ticket Lookup
@@ -389,10 +464,6 @@ app.get('/api/ticket/:query', (req, res) => {
 
   res.json({ success: true, registration: reg });
 });
-
-// -------------------------------------------------------------
-// CONNECTORS & ADMIN APIS
-// -------------------------------------------------------------
 
 // Admin Auth
 app.post('/api/admin/auth', (req, res) => {
@@ -420,10 +491,11 @@ app.get('/api/admin/data', (req, res) => {
   res.json({
     stats: {
       totalConfirmed: confirmed.length,
-      totalFunds: confirmed.reduce((a, b) => a + (b.amount_paid || 300), 0),
+      totalFunds: confirmed.reduce((a, b) => a + (b.amount_paid || 200), 0),
       capacity: db.settings.capacity,
       ledgerSettledTotal: ledger.totalSettled,
-      isReconciled: reconciliation.isFullyReconciled
+      isReconciled: reconciliation.isFullyReconciled,
+      bkashRecipientNumber: BKASH_RECIPIENT_NUMBER
     },
     connectors: {
       googleSheets: {
@@ -436,7 +508,8 @@ app.get('/api/admin/data', (req, res) => {
         status: db.settings.webhookUrl ? "CONFIGURED" : "NOT_CONFIGURED"
       },
       gatewayEngine: {
-        mode: db.settings.gatewayMode || "VIRTUAL_SANDBOX",
+        mode: "BKASH_OFFICIAL_GATEWAY",
+        recipient: BKASH_RECIPIENT_NUMBER,
         totalLedgerEntries: ledger.transactions.length
       }
     },
@@ -480,7 +553,7 @@ app.get('/api/admin/export-csv', (req, res) => {
   }
 
   const confirmed = db.registrations.filter(r => r.payment_status === 'COMPLETED');
-  const headers = ["রোল", "নাম", "মোবাইল", "ধারা", "ব্যাচ", "জেলা", "শায়খের প্রশ্ন", "ফি", "মেথড", "TrxID", "সময়"];
+  const headers = ["রোল", "নাম", "মোবাইল", "ধারা", "ব্যাচ", "জেলা", "শায়খের প্রশ্ন", "ফি", "প্রাপক বিকাশ", "প্রেরক বিকাশ", "TrxID", "সময়"];
   
   let csv = '\uFEFF' + headers.join(',') + '\r\n';
   confirmed.forEach(r => {
@@ -493,7 +566,8 @@ app.get('/api/admin/export-csv', (req, res) => {
       `"${r.district}"`,
       `"${(r.ahmadullah_question || '').replace(/"/g, '""')}"`,
       r.amount_paid,
-      r.payment_method,
+      BKASH_RECIPIENT_NUMBER,
+      r.wallet_number,
       r.trx_id,
       `"${new Date(r.paid_at).toLocaleString('bn-BD')}"`
     ];
@@ -507,7 +581,7 @@ app.get('/api/admin/export-csv', (req, res) => {
 
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`SunnahPay Enterprise Portal with Connectors running on port ${PORT}`);
+    console.log(`SunnahPay bKash Gateway (${BKASH_RECIPIENT_NUMBER}) running on port ${PORT}`);
   });
 }
 

@@ -57,7 +57,7 @@ function recordSettledTransaction({ trxId, regNo, amount, method, senderPhone, i
     id: ledger.transactions.length + 1,
     trx_id: trxId,
     reg_no: regNo,
-    amount: Number(amount) || 300,
+    amount: Number(amount) || 200,
     currency: "BDT",
     gateway_method: method.toUpperCase(),
     sender_phone: senderPhone,
