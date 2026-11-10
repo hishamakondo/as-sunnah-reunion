@@ -2,15 +2,31 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const LEDGER_FILE = path.join(__dirname, '..', 'data', 'ledger.json');
+const LEDGER_FILE = process.env.VERCEL 
+  ? path.join('/tmp', 'ledger.json') 
+  : path.join(__dirname, '..', 'data', 'ledger.json');
+const SEED_LEDGER_FILE = path.join(__dirname, '..', 'data', 'ledger.json');
 const GATEWAY_SECRET = process.env.GATEWAY_SECRET || "sunnah_gateway_secret_2026_xyz";
 
 // Load Permanent Ledger
 function loadLedger() {
   try {
     if (!fs.existsSync(LEDGER_FILE)) {
-      const initial = { totalSettled: 0, transactions: [] };
-      fs.writeFileSync(LEDGER_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+      let initial;
+      if (fs.existsSync(SEED_LEDGER_FILE)) {
+        try {
+          initial = JSON.parse(fs.readFileSync(SEED_LEDGER_FILE, 'utf-8'));
+        } catch (e) {
+          initial = { totalSettled: 0, transactions: [] };
+        }
+      } else {
+        initial = { totalSettled: 0, transactions: [] };
+      }
+      try {
+        fs.writeFileSync(LEDGER_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+      } catch (e) {
+        console.warn("Could not write initial ledger to disk, continuing in memory:", e.message);
+      }
       return initial;
     }
     return JSON.parse(fs.readFileSync(LEDGER_FILE, 'utf-8'));
