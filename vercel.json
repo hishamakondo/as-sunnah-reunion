@@ -1,7 +1,8 @@
 {
-  "functions": {
-    "server.js": {
-      "includeFiles": "{data/**,connectors/**,lib/**,routes/**,views/**,chunks/**,public/**}"
-    }
-  }
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/verify", "destination": "/verify.html" }
+  ]
 }
